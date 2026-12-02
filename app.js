@@ -890,6 +890,8 @@
         
         elements.btnRealistic.classList.toggle('active', !optimistic);
         elements.btnOptimistic.classList.toggle('active', optimistic);
+        elements.btnRealistic.setAttribute('aria-pressed', String(!optimistic));
+        elements.btnOptimistic.setAttribute('aria-pressed', String(optimistic));
         
         elements.modeHint.textContent = optimistic 
             ? "Els optimistes multipliquen les hores x1.5. Ja veurem."
@@ -1031,6 +1033,10 @@
                 } else {
                     labels[0].textContent = t('hoursMonth');
                 }
+                // Accessible name: service + field, so the 12 inputs are distinguishable
+                const subName = group.closest('.sub-card').querySelector('.sub-name');
+                const input = group.querySelector('input');
+                if (subName && input) input.setAttribute('aria-label', subName.textContent.trim() + ': ' + labels[0].textContent);
             }
         });
 
