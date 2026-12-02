@@ -935,8 +935,9 @@
                 title: 'Subscription Cost Calculator',
                 text: text,
                 url: 'https://subs.geeknite.com'
-            }).catch(() => {
-                // Fallback to clipboard
+            }).catch((err) => {
+                // Dialog closed by the user: do not touch the clipboard
+                if (err && err.name === 'AbortError') return;
                 copyToClipboard(text);
             });
         } else {
