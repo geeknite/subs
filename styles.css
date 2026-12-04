@@ -146,7 +146,7 @@ header h1 {
 .mode-hint {
     margin-top: 0.75rem;
     font-size: 0.8rem;
-    color: var(--text-muted);
+    color: #8a8d96;
     font-style: italic;
 }
 

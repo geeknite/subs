@@ -16,6 +16,7 @@
             modeRealistic: "😐 I'm realistic",
             modeOptimistic: "😎 I'm optimistic",
             hintOptimistic: "Optimists multiply hours by 1.5. We'll see.",
+            langLabel: "Language",
             hintRealistic: "Realists tell the truth. Or so they think.",
             gaming: "🎮 Gaming",
             streaming: "📺 Streaming",
@@ -88,6 +89,7 @@
             modeRealistic: "😐 Soy realista",
             modeOptimistic: "😎 Soy optimista",
             hintOptimistic: "Los optimistas multiplican las horas x1.5. Ya veremos.",
+            langLabel: "Idioma",
             hintRealistic: "Los realistas dicen la verdad. O eso creen.",
             gaming: "🎮 Gaming",
             streaming: "📺 Streaming",
@@ -160,6 +162,7 @@
             modeRealistic: "😐 Sóc realista",
             modeOptimistic: "😎 Sóc optimista",
             hintOptimistic: "Els optimistes multipliquen les hores x1.5. Ja veurem.",
+            langLabel: "Idioma",
             hintRealistic: "Els realistes diuen la veritat. O això creuen.",
             gaming: "🎮 Gaming",
             streaming: "📺 Streaming",
@@ -232,6 +235,7 @@
             modeRealistic: "😐 Sou realista",
             modeOptimistic: "😎 Sou otimista",
             hintOptimistic: "Os otimistas multiplicam as horas por 1.5. Veremos.",
+            langLabel: "Idioma",
             hintRealistic: "Os realistas dizem a verdade. Ou assim pensam.",
             gaming: "🎮 Gaming",
             streaming: "📺 Streaming",
@@ -304,6 +308,7 @@
             modeRealistic: "😐 Ich bin realistisch",
             modeOptimistic: "😎 Ich bin optimistisch",
             hintOptimistic: "Optimisten multiplizieren die Stunden mit 1,5. Mal sehen.",
+            langLabel: "Sprache",
             hintRealistic: "Realisten sagen die Wahrheit. Oder glauben das.",
             gaming: "🎮 Gaming",
             streaming: "📺 Streaming",
@@ -376,6 +381,7 @@
             modeRealistic: "😐 Je suis réaliste",
             modeOptimistic: "😎 Je suis optimiste",
             hintOptimistic: "Les optimistes multiplient les heures par 1,5. On verra.",
+            langLabel: "Langue",
             hintRealistic: "Les réalistes disent la vérité. Ou le croient.",
             gaming: "🎮 Gaming",
             streaming: "📺 Streaming",
@@ -448,6 +454,7 @@
             modeRealistic: "😐 Sono realista",
             modeOptimistic: "😎 Sono ottimista",
             hintOptimistic: "Gli ottimisti moltiplicano le ore per 1,5. Vedremo.",
+            langLabel: "Lingua",
             hintRealistic: "I realisti dicono la verità. O così credono.",
             gaming: "🎮 Gaming",
             streaming: "📺 Streaming",
@@ -1055,13 +1062,15 @@
 
         // Update HTML lang attribute
         document.documentElement.lang = currentLang;
+        const langSel = document.getElementById('lang-select');
+        if (langSel) langSel.setAttribute('aria-label', t('langLabel'));
     }
 
     function createLanguageSelector() {
         const langSelector = document.createElement('div');
         langSelector.className = 'lang-selector';
         langSelector.innerHTML = `
-            <select id="lang-select">
+            <select id="lang-select" aria-label="${t('langLabel')}">
                 <option value="en">🇺🇸 English</option>
                 <option value="es">🇪🇸 Español</option>
                 <option value="ca">🏴󠁥󠁳󠁣󠁴󠁿 Català</option>
