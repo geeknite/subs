@@ -31,6 +31,23 @@
     <!-- GA4 via the same shared-script pattern: one measurement id and one
          opt-out (?gn-analytics=off, a cookie on .geeknite.com) for every GeekNite site -->
     <script async src="https://blog.geeknite.com/assets/js/gn-analytics.js?v=2"></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Subscription Cost Calculator",
+        "url": "https://subs.geeknite.com/",
+        "description": "Gaming & Streaming Subscription Cost Calculator. Discover the real cost per hour of your entertainment subscriptions.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+        }
+    }
+    </script>
 </head>
 <body>
     <div class="container">
