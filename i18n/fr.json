@@ -1,0 +1,74 @@
+{
+  "title": "💸 Calculateur d'Abonnements",
+  "subtitle": "Découvrez combien vous coûte vraiment le divertissement numérique",
+  "modeQuestion": "Comment vous voyez-vous ?",
+  "modeRealistic": "😐 Je suis réaliste",
+  "modeOptimistic": "😎 Je suis optimiste",
+  "hintOptimistic": "Les optimistes multiplient les heures par 1,5. On verra.",
+  "pricesDate": "Prix : {date}",
+  "langLabel": "Langue",
+  "hintRealistic": "Les réalistes disent la vérité. Ou le croient.",
+  "gaming": "🎮 Gaming",
+  "streaming": "📺 Streaming",
+  "costMonth": "€/mois",
+  "hoursMonth": "Heures/mois",
+  "hoursPlaceholder": "heures réelles, pas idéales",
+  "calculateBtn": "Calculer les dégâts 💀",
+  "resultSpend": "Vous dépensez",
+  "resultUse": "Vous les utilisez vraiment",
+  "resultCost": "Ça vous coûte",
+  "perYear": "/ an en abonnements",
+  "perYearHours": "/ an",
+  "perHour": "/ heure de divertissement",
+  "disclaimer": "Ce n'est pas un jugement. Juste des chiffres.",
+  "breakdown": "Détail",
+  "shareBtn": "📤 Partagez avec quelqu'un qui a trop d'abos",
+  "copiedMsg": "✅ Copié dans le presse-papiers !",
+  "selectOne": "Sélectionnez au moins un abonnement !",
+  "footer": "Fait avec 💸 par des gens qui ont aussi trop d'abos",
+  "perYearUnit": "/an",
+  "perHourUnit": "/h",
+  "infinity": "∞",
+  "affiliateTitle": "💡 Cherchez des offres ?",
+  "affiliateGaming": "🎮 Offres Gaming",
+  "affiliateStreaming": "📺 Astuces Streaming",
+  "affiliateSave": "💰 Guide Économies",
+  "footerFunding": "Gratuit, dans ton navigateur. La publicité paie l'hébergement ; ce site n'a aucun lien d'affiliation propre.",
+  "footerPrivacy": "Politique de confidentialité",
+  "footerLegal": "Mentions légales",
+  "footerSupportTitle": "Soutiens GeekNite",
+  "footerSupportText": "Les mécènes naviguent sans publicité sur tous les sites GeekNite, celui-ci compris : un seul abonnement les couvre tous.",
+  "footerSupportCta": "Devenir mécène, ou se connecter →",
+  "footerEcosystem": "Le reste de GeekNite",
+  "footerGroupTrackers": "Comparateurs de prix",
+  "footerGroupTools": "Outils gratuits",
+  "footerGroupGames": "Jeux",
+  "messages": {
+    "excellent": [
+      "🎯 Efficacité maximale. Vous êtes une machine.",
+      "💪 Très rentable. Continuez comme ça.",
+      "✨ Votre ratio est enviable. Littéralement."
+    ],
+    "good": [
+      "👍 Acceptable. Ça ne fait pas encore mal.",
+      "😌 Ça pourrait être pire. Bien pire.",
+      "🤷 Acceptable… mais surveillez les mois calmes."
+    ],
+    "warning": [
+      "😬 Ça commence à faire mal.",
+      "💸 Chaque heure vous coûte cher. Très cher.",
+      "🔥 Votre portefeuille pleure en silence."
+    ],
+    "terrible": [
+      "💀 Résilier est une option. Je dis ça…",
+      "🚨 Houston, on a un problème d'abonnements.",
+      "😱 Avec ça, vous pourriez louer une salle de cinéma.",
+      "☠️ RIP portefeuille. Repose en paix."
+    ],
+    "noUsage": [
+      "🤔 0 heures ? C'est un don, pas un abonnement.",
+      "💤 Vous payez pour que ça existe. C'est tout.",
+      "🎁 Cadeau généreux aux entreprises."
+    ]
+  }
+}

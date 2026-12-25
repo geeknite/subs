@@ -1,0 +1,105 @@
+{
+  "updated": "2026-01-20",
+  "regions": {
+    "US": {
+      "currency": "$",
+      "currencyAfter": false,
+      "xbox": 16.99,
+      "playstation": 17.99,
+      "nintendo": 3.99,
+      "netflix": 15.49,
+      "disney": 13.99,
+      "amazon": 8.99
+    },
+    "GB": {
+      "currency": "£",
+      "currencyAfter": false,
+      "xbox": 12.99,
+      "playstation": 13.49,
+      "nintendo": 3.49,
+      "netflix": 10.99,
+      "disney": 10.99,
+      "amazon": 5.99
+    },
+    "ES": {
+      "currency": "€",
+      "currencyAfter": true,
+      "xbox": 14.99,
+      "playstation": 13.99,
+      "nintendo": 3.99,
+      "netflix": 12.99,
+      "disney": 8.99,
+      "amazon": 4.99
+    },
+    "DE": {
+      "currency": "€",
+      "currencyAfter": true,
+      "xbox": 14.99,
+      "playstation": 13.99,
+      "nintendo": 3.99,
+      "netflix": 12.99,
+      "disney": 8.99,
+      "amazon": 8.99
+    },
+    "FR": {
+      "currency": "€",
+      "currencyAfter": true,
+      "xbox": 14.99,
+      "playstation": 13.99,
+      "nintendo": 3.99,
+      "netflix": 13.49,
+      "disney": 8.99,
+      "amazon": 6.99
+    },
+    "IT": {
+      "currency": "€",
+      "currencyAfter": true,
+      "xbox": 14.99,
+      "playstation": 13.99,
+      "nintendo": 3.99,
+      "netflix": 12.99,
+      "disney": 8.99,
+      "amazon": 4.99
+    },
+    "PT": {
+      "currency": "€",
+      "currencyAfter": true,
+      "xbox": 14.99,
+      "playstation": 13.99,
+      "nintendo": 3.99,
+      "netflix": 10.99,
+      "disney": 8.99,
+      "amazon": 4.99
+    },
+    "BR": {
+      "currency": "R$",
+      "currencyAfter": false,
+      "xbox": 44.99,
+      "playstation": 43.9,
+      "nintendo": 19.99,
+      "netflix": 39.9,
+      "disney": 33.9,
+      "amazon": 14.9
+    },
+    "MX": {
+      "currency": "$",
+      "currencyAfter": false,
+      "xbox": 299,
+      "playstation": 279,
+      "nintendo": 79,
+      "netflix": 199,
+      "disney": 179,
+      "amazon": 99
+    },
+    "DEFAULT": {
+      "currency": "€",
+      "currencyAfter": true,
+      "xbox": 14.99,
+      "playstation": 13.99,
+      "nintendo": 3.99,
+      "netflix": 12.99,
+      "disney": 8.99,
+      "amazon": 4.99
+    }
+  }
+}

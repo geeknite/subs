@@ -1,0 +1,74 @@
+{
+  "title": "💸 Calculadora de Assinaturas",
+  "subtitle": "Descubra quanto realmente custa o seu entretenimento digital",
+  "modeQuestion": "Como você se vê?",
+  "modeRealistic": "😐 Sou realista",
+  "modeOptimistic": "😎 Sou otimista",
+  "hintOptimistic": "Os otimistas multiplicam as horas por 1.5. Veremos.",
+  "pricesDate": "Preços: {date}",
+  "langLabel": "Idioma",
+  "hintRealistic": "Os realistas dizem a verdade. Ou assim pensam.",
+  "gaming": "🎮 Gaming",
+  "streaming": "📺 Streaming",
+  "costMonth": "R$/mês",
+  "hoursMonth": "Horas/mês",
+  "hoursPlaceholder": "horas reais, não ideais",
+  "calculateBtn": "Calcular o estrago 💀",
+  "resultSpend": "Você gasta",
+  "resultUse": "Realmente usa",
+  "resultCost": "Te custa",
+  "perYear": "/ ano em assinaturas",
+  "perYearHours": "/ ano",
+  "perHour": "/ hora de entretenimento",
+  "disclaimer": "Não é um julgamento. Apenas números.",
+  "breakdown": "Detalhamento",
+  "shareBtn": "📤 Compartilhe com alguém que tem muitas assinaturas",
+  "copiedMsg": "✅ Copiado para a área de transferência!",
+  "selectOne": "Selecione pelo menos uma assinatura!",
+  "footer": "Feito com 💸 por pessoas que também têm assinaturas demais",
+  "perYearUnit": "/ano",
+  "perHourUnit": "/h",
+  "infinity": "∞",
+  "affiliateTitle": "💡 Procurando ofertas?",
+  "affiliateGaming": "🎮 Ofertas Gaming",
+  "affiliateStreaming": "📺 Dicas Streaming",
+  "affiliateSave": "💰 Guia de Economia",
+  "footerFunding": "Grátis, no teu navegador. A publicidade paga o alojamento; este site não tem links de afiliado próprios.",
+  "footerPrivacy": "Política de privacidade",
+  "footerLegal": "Aviso legal",
+  "footerSupportTitle": "Apoia a GeekNite",
+  "footerSupportText": "Os mecenas navegam sem anúncios em todos os sites da GeekNite, este incluído: uma só subscrição cobre todos.",
+  "footerSupportCta": "Torna-te mecenas, ou inicia sessão →",
+  "footerEcosystem": "O resto da GeekNite",
+  "footerGroupTrackers": "Comparadores",
+  "footerGroupTools": "Ferramentas gratuitas",
+  "footerGroupGames": "Jogos",
+  "messages": {
+    "excellent": [
+      "🎯 Eficiência máxima. Você é uma máquina.",
+      "💪 Vale muito a pena. Continue assim.",
+      "✨ Seu ratio é invejável. Literalmente."
+    ],
+    "good": [
+      "👍 Aceitável. Ainda não dói.",
+      "😌 Poderia ser pior. Muito pior.",
+      "🤷 Aceitável… mas fique de olho nos meses parados."
+    ],
+    "warning": [
+      "😬 Isso já está começando a doer.",
+      "💸 Cada hora sai cara. Muito cara.",
+      "🔥 Sua carteira está chorando em silêncio."
+    ],
+    "terrible": [
+      "💀 Cancelar é uma opção. Só dizendo.",
+      "🚨 Houston, temos um problema de assinaturas.",
+      "😱 Com isso você alugaria uma sala de cinema.",
+      "☠️ RIP carteira. Descanse em paz."
+    ],
+    "noUsage": [
+      "🤔 0 horas? Isso é doação, não assinatura.",
+      "💤 Você está pagando para existir. Só isso.",
+      "🎁 Presente generoso para as corporações."
+    ]
+  }
+}

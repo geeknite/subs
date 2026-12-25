@@ -1,0 +1,74 @@
+{
+  "title": "💸 Abo-Rechner",
+  "subtitle": "Finde heraus, was deine digitale Unterhaltung wirklich kostet",
+  "modeQuestion": "Wie siehst du dich?",
+  "modeRealistic": "😐 Ich bin realistisch",
+  "modeOptimistic": "😎 Ich bin optimistisch",
+  "hintOptimistic": "Optimisten multiplizieren die Stunden mit 1,5. Mal sehen.",
+  "pricesDate": "Preise: {date}",
+  "langLabel": "Sprache",
+  "hintRealistic": "Realisten sagen die Wahrheit. Oder glauben das.",
+  "gaming": "🎮 Gaming",
+  "streaming": "📺 Streaming",
+  "costMonth": "€/Monat",
+  "hoursMonth": "Std/Monat",
+  "hoursPlaceholder": "echte Stunden, nicht ideale",
+  "calculateBtn": "Schaden berechnen 💀",
+  "resultSpend": "Du gibst aus",
+  "resultUse": "Du nutzt sie wirklich",
+  "resultCost": "Es kostet dich",
+  "perYear": "/ Jahr für Abos",
+  "perYearHours": "/ Jahr",
+  "perHour": "/ Stunde Unterhaltung",
+  "disclaimer": "Kein Urteil. Nur Zahlen.",
+  "breakdown": "Aufschlüsselung",
+  "shareBtn": "📤 Teile das mit jemandem, der zu viele Abos hat",
+  "copiedMsg": "✅ In die Zwischenablage kopiert!",
+  "selectOne": "Wähle mindestens ein Abo aus!",
+  "footer": "Gemacht mit 💸 von Leuten, die auch zu viele Abos haben",
+  "perYearUnit": "/Jahr",
+  "perHourUnit": "/Std",
+  "infinity": "∞",
+  "affiliateTitle": "💡 Angebote suchen?",
+  "affiliateGaming": "🎮 Gaming Deals",
+  "affiliateStreaming": "📺 Streaming Tipps",
+  "affiliateSave": "💰 Spar-Guide",
+  "footerFunding": "Kostenlos, im Browser. Werbung bezahlt das Hosting; diese Seite hat keine eigenen Affiliate-Links.",
+  "footerPrivacy": "Datenschutzerklärung",
+  "footerLegal": "Impressum",
+  "footerSupportTitle": "Unterstütze GeekNite",
+  "footerSupportText": "Unterstützer surfen auf allen GeekNite-Seiten werbefrei, auch auf dieser: eine Mitgliedschaft deckt alle ab.",
+  "footerSupportCta": "Unterstützer werden, oder anmelden →",
+  "footerEcosystem": "Der Rest von GeekNite",
+  "footerGroupTrackers": "Preisvergleiche",
+  "footerGroupTools": "Kostenlose Tools",
+  "footerGroupGames": "Spiele",
+  "messages": {
+    "excellent": [
+      "🎯 Maximale Effizienz. Du bist eine Maschine.",
+      "💪 Lohnt sich sehr. Weiter so.",
+      "✨ Dein Verhältnis ist beneidenswert. Buchstäblich."
+    ],
+    "good": [
+      "👍 Akzeptabel. Tut noch nicht weh.",
+      "😌 Könnte schlimmer sein. Viel schlimmer.",
+      "🤷 Akzeptabel… aber pass auf die ruhigen Monate auf."
+    ],
+    "warning": [
+      "😬 Das fängt an wehzutun.",
+      "💸 Jede Stunde kostet dich. Sehr viel.",
+      "🔥 Dein Geldbeutel weint leise."
+    ],
+    "terrible": [
+      "💀 Kündigen ist eine Option. Nur so gesagt.",
+      "🚨 Houston, wir haben ein Abo-Problem.",
+      "😱 Damit könntest du einen Kinosaal mieten.",
+      "☠️ RIP Geldbeutel. Ruhe in Frieden."
+    ],
+    "noUsage": [
+      "🤔 0 Stunden? Das ist eine Spende, kein Abo.",
+      "💤 Du zahlst dafür, dass es existiert. Mehr nicht.",
+      "🎁 Großzügiges Geschenk an Konzerne."
+    ]
+  }
+}

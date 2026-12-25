@@ -750,3 +750,7 @@ input[type="number"] {
 .gn-wordmark:hover {
     color: var(--text-primary);
 }
+
+#prices-date {
+    text-align: center;
+}

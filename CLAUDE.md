@@ -2,10 +2,10 @@
 
 Calculadora de costos de subscripcions: web estatica (HTML + CSS + `app.js` sense framework), 7 idiomes
 que es canvien al client sobre una sola URL. Sense build ni dependencies: GitHub Pages serveix
-el que hi ha committejat. Per veure-la, obre `index.html` o serveix l'arrel amb qualsevol
-servidor estatic.
+el que hi ha committejat. Per veure-la, serveix l'arrel amb qualsevol servidor estatic (amb
+`file://` els `fetch` fallen i nomes es veu l'angles).
 
-Porta: `node --check app.js && node scripts/notify-indexnow.js --dry-run`
+Porta: `node --check app.js && node --check i18n.js && node scripts/notify-indexnow.js --dry-run`
 
 (No hi ha package.json ni tests. La porta comprova la sintaxi de `app.js` i que `sitemap.xml`
 es parseja i llista les URLs; el dry-run no envia res.)
@@ -13,6 +13,10 @@ es parseja i llista les URLs; el dry-run no envia res.)
 ## Fitxers
 
 - `index.html`, `legal.html`, `privacy.html`, `styles.css`, `app.js`: el lloc.
+- `i18n.js` carrega nomes `i18n/<lang>.json` (fallback `en`) i `prices.json`. Si toques un JS, el CSS o un
+  JSON, puja el `?v=<data>` d'`index.html` (els JSON hereten el d'`i18n.js`).
+- Preus: `prices.json` (`updated` = data del canvi). Els d'`index.html` (US) i el "Prices: AAAA-MM" en son
+  la copia estatica. `node scripts/check-prices.js` surt amb 1 si `updated` te mes de 90 dies.
 - `sitemap.xml` (nomes la pagina de l'app, no privacy/legal), `robots.txt`, `llms.txt`, `ads.txt`.
 - `scripts/notify-indexnow.js` + `.github/workflows/indexnow.yml` (nomes `workflow_dispatch`; l'enviament
   diari el fa la tasca del PC GeekNite-IndexNow).
