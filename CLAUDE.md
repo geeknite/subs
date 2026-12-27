@@ -15,7 +15,8 @@ es parseja i llista les URLs; el dry-run no envia res.)
 - `index.html`, `legal.html`, `privacy.html`, `styles.css`, `app.js`: el lloc.
 - `i18n.js` carrega nomes `i18n/<lang>.json` (fallback `en`) i `prices.json`. Si toques un JS, el CSS o un
   JSON, puja el `?v=<data>` d'`index.html` (els JSON hereten el d'`i18n.js`).
-- Preus: `prices.json` (`updated` = data del canvi). Els d'`index.html` (US) i el "Prices: AAAA-MM" en son
+- Textos: cada element diu la seva clau amb `data-i18n` (o `data-i18n-label` per a `aria-label`); una clau nova va als 7 JSON.
+- Preus: `prices.json` (`updated` = data del canvi). Els d'`index.html` (US) i el "Prices from ..." en son
   la copia estatica. `node scripts/check-prices.js` surt amb 1 si `updated` te mes de 90 dies.
 - `sitemap.xml` (nomes la pagina de l'app, no privacy/legal), `robots.txt`, `llms.txt`, `ads.txt`.
 - `scripts/notify-indexnow.js` + `.github/workflows/indexnow.yml` (nomes `workflow_dispatch`; l'enviament

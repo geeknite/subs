@@ -1,6 +1,6 @@
 /**
- * Gaming Subscription Cost Calculator
- * A simple, no-BS calculator for subscription costs
+ * Subscription cost calculator.
+ * Everything recalculates as you type: there is no "calculate" step.
  * Texts, language and prices live in i18n.js, i18n/<lang>.json and prices.json
  */
 
@@ -8,306 +8,224 @@
     'use strict';
 
     const i18n = window.SubsI18n;
-    const { t, getCurrency, isCurrencyAfter } = i18n;
+    const { t, formatCurrency, formatNumber } = i18n;
 
-    // ==================== Configuration ====================
-    const SUBSCRIPTIONS = [
-        { id: 'xbox', name: 'Xbox Game Pass', category: 'gaming', link: 'https://geeknite.com/xbox-game-pass' },
-        { id: 'playstation', name: 'PlayStation Plus', category: 'gaming', link: 'https://geeknite.com/playstation-plus' },
-        { id: 'nintendo', name: 'Nintendo Switch Online', category: 'gaming', link: 'https://geeknite.com/nintendo-switch-online' },
-        { id: 'netflix', name: 'Netflix', category: 'streaming', link: 'https://geeknite.com/netflix' },
-        { id: 'disney', name: 'Disney+', category: 'streaming', link: 'https://geeknite.com/disney-plus' },
-        { id: 'amazon', name: 'Amazon Prime Video', category: 'streaming', link: 'https://geeknite.com/amazon-prime-video' }
-    ];
-
-    // ==================== State ====================
-    let isOptimistic = false;
     const OPTIMISTIC_FACTOR = 1.5;
+    const CUSTOM_MAX = 12;
 
-    // ==================== DOM Elements ====================
-    const elements = {
-        btnRealistic: document.getElementById('btn-realistic'),
-        btnOptimistic: document.getElementById('btn-optimistic'),
-        modeHint: document.getElementById('mode-hint'),
-        calculateBtn: document.getElementById('calculate-btn'),
-        resultsSection: document.getElementById('results-section'),
-        resultCost: document.getElementById('result-cost'),
-        resultHours: document.getElementById('result-hours'),
-        resultPerHour: document.getElementById('result-per-hour'),
-        interpretation: document.getElementById('interpretation'),
-        breakdownList: document.getElementById('breakdown-list'),
-        shareBtn: document.getElementById('share-btn')
-    };
+    let isOptimistic = false;
+    let lastLevel = '';
+    let lastMessage = '';
+    let customCount = 0;
+    let summaryInView = false;
 
-    // ==================== Helpers ====================
-    function getRandomMessage(array) {
-        return array ? array[Math.floor(Math.random() * array.length)] : '';
-    }
+    const $ = id => document.getElementById(id);
+    const list = $('subs-list');
+    const summary = $('summary');
 
-    function formatCurrency(value) {
-        const currency = getCurrency();
-        const formatted = value.toFixed(2).replace('.', ',');
-        return isCurrencyAfter() ? `${formatted} ${currency}` : `${currency}${formatted}`;
-    }
-
-    function formatHours(value) {
-        return Math.round(value) + ' h';
-    }
-
-    function getInterpretation(costPerHour, totalHours) {
-        const messages = t('messages') || {};
-        
-        if (totalHours === 0) {
-            return {
-                message: getRandomMessage(messages.noUsage),
-                level: 'terrible'
-            };
+    function el(tag, props = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+            if (key === 'class') node.className = value;
+            else if (key in node) node[key] = value;
+            else node.setAttribute(key, value);
         }
-
-        if (costPerHour < 1) {
-            return {
-                message: getRandomMessage(messages.excellent),
-                level: 'good'
-            };
-        } else if (costPerHour < 3) {
-            return {
-                message: getRandomMessage(messages.good),
-                level: 'warning'
-            };
-        } else if (costPerHour < 5) {
-            return {
-                message: getRandomMessage(messages.warning),
-                level: 'bad'
-            };
-        } else {
-            return {
-                message: getRandomMessage(messages.terrible),
-                level: 'terrible'
-            };
-        }
+        node.append(...children);
+        return node;
     }
 
     // ==================== Calculation ====================
-    function calculateResults() {
-        let totalAnnualCost = 0;
-        let totalAnnualHours = 0;
-        const breakdown = [];
-
-        SUBSCRIPTIONS.forEach(sub => {
-            const enabledEl = document.getElementById(`${sub.id}-enabled`);
-            const costEl = document.getElementById(`${sub.id}-cost`);
-            const hoursEl = document.getElementById(`${sub.id}-hours`);
-
-            if (enabledEl && enabledEl.checked) {
-                const monthlyCost = parseFloat(costEl.value) || 0;
-                let monthlyHours = parseFloat(hoursEl.value) || 0;
-
-                // Apply optimistic factor
-                if (isOptimistic) {
-                    monthlyHours *= OPTIMISTIC_FACTOR;
-                }
-
-                const annualCost = monthlyCost * 12;
-                const annualHours = monthlyHours * 12;
-                const costPerHour = annualHours > 0 ? annualCost / annualHours : Infinity;
-
-                totalAnnualCost += annualCost;
-                totalAnnualHours += annualHours;
-
-                breakdown.push({
-                    name: sub.name,
-                    link: sub.link,
-                    annualCost,
-                    annualHours,
-                    costPerHour
-                });
-            }
-        });
-
-        const totalCostPerHour = totalAnnualHours > 0 
-            ? totalAnnualCost / totalAnnualHours 
-            : 0;
-
-        return {
-            totalAnnualCost,
-            totalAnnualHours,
-            totalCostPerHour,
-            breakdown
-        };
+    function readNumber(input) {
+        const n = input.valueAsNumber;
+        return Number.isFinite(n) && n > 0 ? n : 0;
     }
 
-    function displayResults(results) {
-        // Main results
-        elements.resultCost.textContent = formatCurrency(results.totalAnnualCost);
-        elements.resultHours.textContent = formatHours(results.totalAnnualHours);
-        
-        if (results.totalAnnualHours > 0) {
-            elements.resultPerHour.textContent = formatCurrency(results.totalCostPerHour);
-        } else {
-            elements.resultPerHour.textContent = t('infinity') + ' ' + getCurrency();
-        }
-
-        // Interpretation
-        const interpretation = getInterpretation(results.totalCostPerHour, results.totalAnnualHours);
-        elements.interpretation.textContent = interpretation.message;
-        elements.interpretation.className = 'interpretation ' + interpretation.level;
-
-        // Breakdown
-        elements.breakdownList.innerHTML = '';
-        results.breakdown.forEach(item => {
-            const div = document.createElement('div');
-            div.className = 'breakdown-item';
-            
-            const costPerHourText = item.costPerHour === Infinity 
-                ? t('infinity') + ' ' + getCurrency() + t('perHourUnit')
-                : formatCurrency(item.costPerHour) + t('perHourUnit');
-            
-            const linkHtml = item.link 
-                ? `<a href="${item.link}" target="_blank" rel="noopener" class="breakdown-link" title="${t('affiliateTitle')}">${item.name} 🔗</a>`
-                : `<span>${item.name}</span>`;
-            
-            div.innerHTML = `
-                <span class="breakdown-name">${linkHtml}</span>
-                <div class="breakdown-stats">
-                    <div class="breakdown-cost">${formatCurrency(item.annualCost)}${t('perYearUnit')}</div>
-                    <div class="breakdown-per-hour">${costPerHourText}</div>
-                </div>
-            `;
-            elements.breakdownList.appendChild(div);
-        });
-
-        // Show results
-        elements.resultsSection.classList.add('visible');
-        
-        // Scroll to results
-        setTimeout(() => {
-            elements.resultsSection.scrollIntoView({ 
-                behavior: 'smooth', 
-                block: 'start' 
+    function calculate() {
+        const items = [];
+        for (const row of list.querySelectorAll('.sub')) {
+            if (!row.querySelector('[type="checkbox"]').checked) continue;
+            const nameInput = row.querySelector('.custom-name');
+            const annualCost = readNumber(row.querySelector('[data-field="cost"]')) * 12;
+            const annualHours = readNumber(row.querySelector('[data-field="hours"]')) * 12
+                * (isOptimistic ? OPTIMISTIC_FACTOR : 1);
+            items.push({
+                name: nameInput ? nameInput.value.trim() || t('customName') : row.querySelector('.sub-name').textContent.trim(),
+                annualCost,
+                annualHours,
+                costPerHour: annualHours > 0 ? annualCost / annualHours : Infinity
             });
-        }, 100);
-    }
-
-    // ==================== Event Handlers ====================
-    function handleModeChange(optimistic) {
-        isOptimistic = optimistic;
-        
-        elements.btnRealistic.classList.toggle('active', !optimistic);
-        elements.btnOptimistic.classList.toggle('active', optimistic);
-        elements.btnRealistic.setAttribute('aria-pressed', String(!optimistic));
-        elements.btnOptimistic.setAttribute('aria-pressed', String(optimistic));
-        
-        const hint = t(optimistic ? 'hintOptimistic' : 'hintRealistic');
-        if (hint) elements.modeHint.textContent = hint;
-    }
-
-    function handleCheckboxChange(subId) {
-        const card = document.querySelector(`[data-sub="${subId}"]`);
-        const checkbox = document.getElementById(`${subId}-enabled`);
-        
-        if (card && checkbox) {
-            card.classList.toggle('active', checkbox.checked);
         }
+        const annualCost = items.reduce((sum, i) => sum + i.annualCost, 0);
+        const annualHours = items.reduce((sum, i) => sum + i.annualHours, 0);
+        return { items, annualCost, annualHours, costPerHour: annualHours > 0 ? annualCost / annualHours : Infinity };
     }
 
-    function handleCalculate() {
-        // Check if at least one subscription is enabled
-        const anyEnabled = SUBSCRIPTIONS.some(sub => {
-            const el = document.getElementById(`${sub.id}-enabled`);
-            return el && el.checked;
-        });
+    // Same cut-offs for the total and for each bar.
+    function levelOf(costPerHour) {
+        if (costPerHour === Infinity) return 'noUsage';
+        if (costPerHour < 1) return 'excellent';
+        if (costPerHour < 3) return 'good';
+        if (costPerHour < 5) return 'warning';
+        return 'terrible';
+    }
 
-        if (!anyEnabled) {
-            alert(t('selectOne'));
+    // ==================== Rendering ====================
+    function hoursText(value) {
+        return formatNumber(Math.round(value)) + ' h';
+    }
+
+    function perHourText(costPerHour) {
+        return costPerHour === Infinity ? t('neverUsed') : formatCurrency(costPerHour) + t('perHourUnit');
+    }
+
+    function render() {
+        const r = calculate();
+        const empty = r.items.length === 0;
+        summary.classList.toggle('is-empty', empty);
+        $('mobile-bar').hidden = empty || summaryInView;
+        for (const row of list.querySelectorAll('.sub')) {
+            row.classList.toggle('active', row.querySelector('[type="checkbox"]').checked);
+        }
+        if (empty) {
+            lastLevel = '';
             return;
         }
 
-        const results = calculateResults();
-        displayResults(results);
-    }
+        $('result-cost').textContent = formatCurrency(r.annualCost);
+        $('result-month').textContent = formatCurrency(r.annualCost / 12) + t('perMonthUnit');
+        $('result-hours').textContent = hoursText(r.annualHours);
+        $('result-per-hour').textContent = r.costPerHour === Infinity ? '\u2013' : formatCurrency(r.costPerHour);
+        $('bar-cost').textContent = formatCurrency(r.annualCost) + t('perYearUnit');
+        $('bar-hour').textContent = perHourText(r.costPerHour);
 
-    function handleShare() {
-        const results = calculateResults();
-        const currency = getCurrency();
-        
-        const text = `💸 ${t('resultSpend')}: ${formatCurrency(results.totalAnnualCost)}${t('perYearUnit')}.\n` +
-                     `${t('resultUse')}: ${formatHours(results.totalAnnualHours)}${t('perYearUnit')}.\n` +
-                     `${t('resultCost')}: ${results.totalAnnualHours > 0 ? formatCurrency(results.totalCostPerHour) : t('infinity') + ' ' + currency}${t('perHourUnit')}.\n\n` +
-                     `https://subs.geeknite.com`;
+        // One line of commentary per level: re-rolling it on every keystroke is noise.
+        const level = levelOf(r.costPerHour);
+        const levelKey = level + document.documentElement.lang;
+        if (levelKey !== lastLevel) {
+            const options = (t('messages') || {})[level] || [''];
+            lastMessage = options[Math.floor(Math.random() * options.length)];
+            lastLevel = levelKey;
+            $('interpretation').textContent = lastMessage;
+        }
+        summary.dataset.level = level;
 
-        if (navigator.share) {
-            navigator.share({
-                title: 'Subscription Cost Calculator',
-                text: text,
-                url: 'https://subs.geeknite.com'
-            }).catch((err) => {
-                // Dialog closed by the user: do not touch the clipboard
-                if (err && err.name === 'AbortError') return;
-                copyToClipboard(text);
-            });
-        } else {
-            copyToClipboard(text);
+        const sorted = [...r.items].sort((a, b) =>
+            (b.costPerHour === a.costPerHour ? b.annualCost - a.annualCost : b.costPerHour - a.costPerHour));
+        const max = Math.max(...sorted.map(i => i.costPerHour).filter(Number.isFinite), 0.01);
+        $('breakdown-list').replaceChildren(...sorted.map(item => {
+            const fill = el('i');
+            fill.style.width = item.costPerHour === Infinity ? '100%' : Math.max(2, (item.costPerHour / max) * 100) + '%';
+            return el('li', { class: 'bar-row', 'data-level': levelOf(item.costPerHour) },
+                el('span', { class: 'bar-name' }, item.name),
+                el('span', { class: 'bar-value' }, perHourText(item.costPerHour)),
+                el('span', { class: 'bar-track', 'aria-hidden': 'true' }, fill),
+                el('span', { class: 'bar-year' }, formatCurrency(item.annualCost) + t('perYearUnit')));
+        }));
+
+        // The advice names the worst value, and only when it is bad value.
+        const worst = sorted[0];
+        const bad = ['noUsage', 'terrible', 'warning'].includes(levelOf(worst.costPerHour)) && worst.annualCost > 0;
+        $('advice').hidden = !bad;
+        if (bad) {
+            $('advice').textContent = t('saveHint')
+                .replace('{name}', () => worst.name)
+                .replace('{amount}', () => formatCurrency(worst.annualCost));
         }
     }
 
-    function copyToClipboard(text) {
-        navigator.clipboard.writeText(text).then(() => {
-            const originalText = elements.shareBtn.textContent;
-            elements.shareBtn.textContent = t('copiedMsg');
-            setTimeout(() => {
-                elements.shareBtn.textContent = originalText;
-            }, 2000);
-        }).catch(() => {
-            alert(text);
-        });
+    // ==================== Custom subscriptions ====================
+    function addCustom() {
+        if (customCount >= CUSTOM_MAX) return;
+        const row = $('custom-template').content.firstElementChild.cloneNode(true);
+        customCount++;
+        list.append(row);
+        i18n.translate(row);
+        $('add-custom').hidden = customCount >= CUSTOM_MAX;
+        row.querySelector('.custom-name').focus();
+        render();
     }
 
-    // ==================== Initialization ====================
-    function init() {
-        // Language selector, detection and loading of texts and prices (i18n.js)
-        i18n.start(() => isOptimistic);
+    function removeCustom(row) {
+        row.remove();
+        customCount--;
+        $('add-custom').hidden = false;
+        $('add-custom').focus();
+        render();
+    }
 
-        // Mode toggle
-        elements.btnRealistic.addEventListener('click', () => handleModeChange(false));
-        elements.btnOptimistic.addEventListener('click', () => handleModeChange(true));
+    // ==================== Sharing ====================
+    function share() {
+        const r = calculate();
+        const text = `${t('resultSpend')}: ${formatCurrency(r.annualCost)}${t('perYearUnit')}.\n` +
+                     `${t('resultUse')}: ${hoursText(r.annualHours)}${t('perYearUnit')}.\n` +
+                     `${t('resultCost')}: ${perHourText(r.costPerHour)}.`;
+        const url = 'https://subs.geeknite.com';
 
-        // Checkbox handlers
-        SUBSCRIPTIONS.forEach(sub => {
-            const checkbox = document.getElementById(`${sub.id}-enabled`);
-            if (checkbox) {
-                checkbox.addEventListener('change', () => handleCheckboxChange(sub.id));
-            }
-
-            // Track if user manually edited cost
-            const costInput = document.getElementById(`${sub.id}-cost`);
-            if (costInput) {
-                costInput.addEventListener('input', () => {
-                    costInput.dataset.userEdited = 'true';
-                });
-            }
-        });
-
-        // Calculate button
-        elements.calculateBtn.addEventListener('click', handleCalculate);
-
-        // Share button
-        elements.shareBtn.addEventListener('click', handleShare);
-
-        // Enter key on inputs triggers calculation
-        document.querySelectorAll('input[type="number"]').forEach(input => {
-            input.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    handleCalculate();
-                }
+        if (navigator.share) {
+            navigator.share({ title: t('title'), text, url }).catch(err => {
+                // Dialog closed by the user: do not touch the clipboard
+                if (err && err.name === 'AbortError') return;
+                copy(`${text}\n\n${url}`);
             });
-        });
+        } else {
+            copy(`${text}\n\n${url}`);
+        }
     }
 
-    // Start the app
+    function copy(text) {
+        const btn = $('share-btn');
+        const flash = key => {
+            btn.textContent = t(key);
+            setTimeout(() => { btn.textContent = t('shareBtn'); }, 2000);
+        };
+        if (!navigator.clipboard) return flash('copyFailed');
+        navigator.clipboard.writeText(text).then(() => flash('copiedMsg'), () => flash('copyFailed'));
+    }
+
+    // ==================== Events ====================
+    function setMode(optimistic) {
+        isOptimistic = optimistic;
+        $('btn-realistic').setAttribute('aria-pressed', String(!optimistic));
+        $('btn-optimistic').setAttribute('aria-pressed', String(optimistic));
+        $('mode-hint').textContent = t(optimistic ? 'hintOptimistic' : 'hintRealistic');
+        render();
+    }
+
+    function init() {
+        i18n.start(() => isOptimistic, render);
+
+        list.addEventListener('input', e => {
+            const row = e.target.closest('.sub');
+            if (e.target.dataset.field === 'cost') e.target.dataset.userEdited = 'true';
+            // Typing into a row means you have it.
+            if (e.target.type === 'number' && e.target.value !== '') row.querySelector('[type="checkbox"]').checked = true;
+            if (e.target.type === 'checkbox' && e.target.checked) {
+                const hours = row.querySelector('[data-field="hours"]');
+                if (!hours.value) hours.focus();
+            }
+            render();
+        });
+        list.addEventListener('click', e => {
+            const btn = e.target.closest('.remove');
+            if (btn) removeCustom(btn.closest('.sub'));
+        });
+
+        $('add-custom').addEventListener('click', addCustom);
+        $('btn-realistic').addEventListener('click', () => setMode(false));
+        $('btn-optimistic').addEventListener('click', () => setMode(true));
+        $('share-btn').addEventListener('click', share);
+        // The bar is a shortcut to the summary: out of the way once you are there.
+        new IntersectionObserver(([entry]) => {
+            summaryInView = entry.isIntersecting || entry.boundingClientRect.top < 0;
+            $('mobile-bar').hidden = summary.classList.contains('is-empty') || summaryInView;
+        }, { rootMargin: '0px 0px -35% 0px' }).observe(summary);
+        $('footer-year').textContent = String(new Date().getFullYear());
+        render();
+    }
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
         init();
     }
-
 })();

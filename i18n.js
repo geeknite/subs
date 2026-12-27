@@ -1,6 +1,7 @@
 /**
  * Language and region: loads only the detected language (i18n/<lang>.json, falling
  * back to en) and the regional prices (prices.json), and writes them into the page.
+ * Elements say which string they take with data-i18n / data-i18n-label.
  * If nothing loads, the English text and US prices already in index.html stay.
  */
 
@@ -10,26 +11,22 @@
     const LANGS = ['en', 'es', 'ca', 'pt', 'de', 'fr', 'it'];
 
     // Language to country mapping for pricing
-    const LANG_TO_COUNTRY = {
-        en: 'US',
-        es: 'ES',
-        ca: 'ES',
-        pt: 'BR',
-        de: 'DE',
-        fr: 'FR',
-        it: 'IT'
-    };
+    const LANG_TO_COUNTRY = { en: 'US', es: 'ES', ca: 'ES', pt: 'BR', de: 'DE', fr: 'FR', it: 'IT' };
+
+    // prices.json carries the symbol; Intl needs the ISO code. Every other region is EUR.
+    const REGION_CURRENCY = { US: 'USD', GB: 'GBP', BR: 'BRL', MX: 'MXN' };
 
     // Same ?v= as this script, so bumping it in index.html also refreshes the JSON
     const VERSION = new URL(document.currentScript.src).search;
 
     let currentLang = 'en';
-    let currentRegion = 'DEFAULT';
+    let currentRegion = 'US';
     let strings = null;
     let textLang = 'en';
     let prices = null;
     let request = 0;
     let getOptimistic = () => false;
+    let onChange = () => {};
 
     // ==================== Loading ====================
     function loadJSON(path) {
@@ -59,54 +56,30 @@
     }
 
     // ==================== Language & Region Detection ====================
+    function storage(action) {
+        // Blocked storage (private modes, strict settings) must not stop the page
+        try { return action(window.localStorage); } catch { return null; }
+    }
+
     function detectLanguage() {
-        // Check URL parameter first
-        const urlParams = new URLSearchParams(window.location.search);
-        const urlLang = urlParams.get('lang');
-        if (LANGS.includes(urlLang)) {
-            return urlLang;
-        }
+        const urlLang = new URLSearchParams(window.location.search).get('lang');
+        if (LANGS.includes(urlLang)) return urlLang;
 
-        // Check localStorage
-        const savedLang = localStorage.getItem('subs-lang');
-        if (LANGS.includes(savedLang)) {
-            return savedLang;
-        }
+        const savedLang = storage(s => s.getItem('subs-lang'));
+        if (LANGS.includes(savedLang)) return savedLang;
 
-        // Check browser language
-        const browserLang = navigator.language || navigator.userLanguage;
-        const shortLang = browserLang.split('-')[0].toLowerCase();
-
-        if (LANGS.includes(shortLang)) {
-            return shortLang;
-        }
-
-        // Default to English
-        return 'en';
+        const shortLang = (navigator.language || 'en').split('-')[0].toLowerCase();
+        return LANGS.includes(shortLang) ? shortLang : 'en';
     }
 
     function detectRegion() {
-        const regions = prices ? prices.regions : {};
+        if (!prices) return 'US';
+        const urlRegion = (new URLSearchParams(window.location.search).get('region') || '').toUpperCase();
+        if (prices.regions[urlRegion]) return urlRegion;
 
-        // Check URL parameter
-        const urlParams = new URLSearchParams(window.location.search);
-        const urlRegion = urlParams.get('region');
-        if (urlRegion && regions[urlRegion.toUpperCase()]) {
-            return urlRegion.toUpperCase();
-        }
+        const country = ((navigator.language || '').split('-')[1] || '').toUpperCase();
+        if (prices.regions[country]) return country;
 
-        // Try to get from browser
-        const browserLang = navigator.language || navigator.userLanguage;
-        const parts = browserLang.split('-');
-
-        if (parts.length > 1) {
-            const country = parts[1].toUpperCase();
-            if (regions[country]) {
-                return country;
-            }
-        }
-
-        // Use language-based fallback
         return LANG_TO_COUNTRY[currentLang] || 'DEFAULT';
     }
 
@@ -114,156 +87,96 @@
         return (strings && strings[key]) || '';
     }
 
-    function getRegion() {
-        // Without prices.json the page keeps the US prices written in index.html
-        if (!prices) return { currency: '$', currencyAfter: false };
-        return prices.regions[currentRegion] || prices.regions.DEFAULT;
+    // ==================== Formatting ====================
+    function locale() {
+        return currentRegion === 'DEFAULT' ? textLang : `${textLang}-${currentRegion}`;
     }
 
-    function getCurrency() {
-        return getRegion().currency;
+    function currencyFormat() {
+        return new Intl.NumberFormat(locale(), {
+            style: 'currency',
+            currency: REGION_CURRENCY[currentRegion] || 'EUR',
+            currencyDisplay: 'narrowSymbol'
+        });
     }
 
-    function isCurrencyAfter() {
-        return getRegion().currencyAfter;
+    function formatCurrency(value) {
+        return currencyFormat().format(value);
+    }
+
+    function formatNumber(value) {
+        return new Intl.NumberFormat(locale()).format(value);
     }
 
     // ==================== UI Translation ====================
     function updatePrices() {
         if (!prices) return;
-        const region = getRegion();
-        document.querySelectorAll('input[id$="-cost"]').forEach(input => {
-            const id = input.id.replace('-cost', '');
-            if (!input.dataset.userEdited) {
-                input.value = region[id] || prices.regions.DEFAULT[id];
-            }
+        const region = prices.regions[currentRegion] || prices.regions.DEFAULT;
+        document.querySelectorAll('.sub[data-sub] [data-field="cost"]').forEach(input => {
+            const id = input.closest('.sub').dataset.sub;
+            if (!input.dataset.userEdited) input.value = region[id] || prices.regions.DEFAULT[id];
         });
     }
 
-    function setText(selector, key) {
-        const el = document.querySelector(selector);
-        if (el && t(key)) el.textContent = t(key);
-    }
+    // Also called for each custom row, which is cloned after the page was translated.
+    function translate(root) {
+        const symbol = currencyFormat().formatToParts(0).find(p => p.type === 'currency').value;
+        root.querySelectorAll('[data-currency]').forEach(node => { node.textContent = symbol; });
 
-    function setAll(selector, keys) {
-        const els = document.querySelectorAll(selector);
-        keys.forEach((key, i) => {
-            if (els[i] && t(key)) els[i].textContent = t(key);
+        if (!strings) return;
+        root.querySelectorAll('[data-i18n]').forEach(node => {
+            const text = t(node.dataset.i18n);
+            if (text) node.textContent = text;
+        });
+        root.querySelectorAll('[data-i18n-label]').forEach(node => {
+            const text = t(node.dataset.i18nLabel);
+            if (!text) return;
+            // Accessible name: service + field, so the inputs are distinguishable
+            const name = node.dataset.field && node.closest('.sub').querySelector('.sub-name');
+            node.setAttribute('aria-label', name ? `${name.textContent.trim()}: ${text}` : text);
         });
     }
 
     function updateUI() {
         updatePrices();
-
-        // No texts: the English of index.html stays
-        if (!strings) return;
-
-        setText('header h1', 'title');
-        setText('.subtitle', 'subtitle');
-        setText('.mode-label', 'modeQuestion');
-        setText('#btn-realistic', 'modeRealistic');
-        setText('#btn-optimistic', 'modeOptimistic');
-        setText('#mode-hint', getOptimistic() ? 'hintOptimistic' : 'hintRealistic');
-        setAll('.subscriptions-section h2', ['gaming', 'streaming']);
-        setText('#calculate-btn', 'calculateBtn');
-
-        // Results
-        setAll('.result-label', ['resultSpend', 'resultUse', 'resultCost']);
-        setAll('.result-period', ['perYear', 'perYearHours', 'perHour']);
-        setText('.disclaimer', 'disclaimer');
-        setText('.breakdown-card h3', 'breakdown');
-        setText('#share-btn', 'shareBtn');
-
-        // Footer. The ten sibling site names stay untranslated -- they are the names
-        // those sites answer to -- but every heading and every line of prose around
-        // them follows the language selector like the rest of the page.
-        setText('.footer-tagline', 'footer');
-        setText('.footer-funding', 'footerFunding');
-        setText('.footer-privacy-link', 'footerPrivacy');
-        setText('.footer-legal-link', 'footerLegal');
-        setText('.footer-support-title', 'footerSupportTitle');
-        setText('.footer-support-text', 'footerSupportText');
-        setText('.footer-cta', 'footerSupportCta');
-        setText('.footer-eco-title', 'footerEcosystem');
-        setText('.footer-group[data-group="trackers"]', 'footerGroupTrackers');
-        setText('.footer-group[data-group="tools"]', 'footerGroupTools');
-        setText('.footer-group[data-group="games"]', 'footerGroupGames');
-
-        // Affiliate links
-        setText('.affiliate-title', 'affiliateTitle');
-        if (document.querySelectorAll('.affiliate-link').length >= 3) {
-            setAll('.affiliate-link', ['affiliateGaming', 'affiliateStreaming', 'affiliateSave']);
-        }
-
-        // Update input labels
-        document.querySelectorAll('.input-group').forEach((group, idx) => {
-            const label = group.querySelector('label');
-            if (label) {
-                label.textContent = t(idx % 2 === 0 ? 'costMonth' : 'hoursMonth');
-                // Accessible name: service + field, so the 12 inputs are distinguishable
-                const subName = group.closest('.sub-card').querySelector('.sub-name');
-                const input = group.querySelector('input');
-                if (subName && input) input.setAttribute('aria-label', subName.textContent.trim() + ': ' + label.textContent);
+        translate(document);
+        if (strings) {
+            const name = document.getElementById('mode-hint');
+            name.textContent = t(getOptimistic() ? 'hintOptimistic' : 'hintRealistic');
+            document.querySelectorAll('.custom-name').forEach(input => { input.placeholder = t('customName'); });
+            if (prices) {
+                const [year, month] = prices.updated.split('-').map(Number);
+                const date = new Date(Date.UTC(year, month - 1, 15))
+                    .toLocaleDateString(textLang, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+                document.getElementById('prices-date').textContent = t('pricesDate').replace('{date}', date);
             }
-        });
-
-        // Update placeholders
-        document.querySelectorAll('input[id$="-hours"]').forEach(input => {
-            input.placeholder = t('hoursPlaceholder');
-        });
-
-        // Date of the prices (year and month)
-        const dateEl = document.getElementById('prices-date');
-        if (dateEl && prices) {
-            dateEl.textContent = t('pricesDate').replace('{date}', prices.updated.slice(0, 7));
+            document.documentElement.lang = textLang;
         }
-
-        // Update HTML lang attribute
-        document.documentElement.lang = textLang;
-        const langSel = document.getElementById('lang-select');
-        if (langSel) langSel.setAttribute('aria-label', t('langLabel'));
+        onChange();
     }
 
-    function createLanguageSelector() {
-        const langSelector = document.createElement('div');
-        langSelector.className = 'lang-selector';
-        langSelector.innerHTML = `
-            <select id="lang-select" aria-label="Language">
-                <option value="en">🇺🇸 English</option>
-                <option value="es">🇪🇸 Español</option>
-                <option value="ca">🏴󠁥󠁳󠁣󠁴󠁿 Català</option>
-                <option value="pt">🇧🇷 Português</option>
-                <option value="de">🇩🇪 Deutsch</option>
-                <option value="fr">🇫🇷 Français</option>
-                <option value="it">🇮🇹 Italiano</option>
-            </select>
-        `;
-
-        document.querySelector('header').insertBefore(langSelector, document.querySelector('.subtitle'));
+    async function start(isOptimistic, changed) {
+        getOptimistic = isOptimistic;
+        onChange = changed;
+        currentLang = detectLanguage();
 
         const select = document.getElementById('lang-select');
         select.value = currentLang;
-
-        select.addEventListener('change', async (e) => {
-            currentLang = e.target.value;
-            localStorage.setItem('subs-lang', currentLang);
+        select.addEventListener('change', async () => {
+            currentLang = select.value;
+            storage(s => s.setItem('subs-lang', currentLang));
             const lang = currentLang;
             if (await load()) {
-                currentRegion = LANG_TO_COUNTRY[lang] || 'DEFAULT';
+                currentRegion = prices ? LANG_TO_COUNTRY[lang] || 'DEFAULT' : 'US';
                 updateUI();
             }
         });
-    }
 
-    async function start(isOptimistic) {
-        getOptimistic = isOptimistic;
-        currentLang = detectLanguage();
-        createLanguageSelector();
         if (await load()) {
             currentRegion = detectRegion();
             updateUI();
         }
     }
 
-    window.SubsI18n = { start, t, getCurrency, isCurrencyAfter };
+    window.SubsI18n = { start, t, translate, formatCurrency, formatNumber };
 })();

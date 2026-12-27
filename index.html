@@ -20,7 +20,10 @@
     <link rel="canonical" href="https://subs.geeknite.com/">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <title>Subscription Cost Calculator | What does it really cost?</title>
-    <link rel="stylesheet" href="styles.css?v=20261225">
+    <meta name="theme-color" content="#f6f5fa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f0d16" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=20261227">
     <!-- AdSense loaded via shared cross-site gating script (skips ads for GeekNite patrons) -->
     <link rel="preconnect" href="https://blog.geeknite.com">
     <script async src="https://blog.geeknite.com/assets/js/gn-ads.js?v=3"></script>
@@ -50,324 +53,182 @@
     </script>
 </head>
 <body>
-    <div class="container">
-        <!-- Ad Space Top (prepared) -->
-        <div class="ad-space ad-top" id="ad-top">
-            <!-- Future ad placement -->
+    <header class="topbar">
+        <div class="wrap">
+            <a class="gn-wordmark" href="https://www.geeknite.com/"><svg class="gn-wordmark-mark" viewBox="4 9.5 24 13" width="24" height="13" aria-hidden="true" focusable="false"><g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M14.04 12.46A5 5 0 1 0 15.5 16H11"/><path d="M20.5 21V11l6 10V11"/></g></svg><span>GeekNite</span></a>
+            <select id="lang-select" data-i18n-label="langLabel" aria-label="Language">
+                <option value="en" lang="en">English</option>
+                <option value="es" lang="es">Espa&ntilde;ol</option>
+                <option value="ca" lang="ca">Catal&agrave;</option>
+                <option value="pt" lang="pt">Portugu&ecirc;s</option>
+                <option value="de" lang="de">Deutsch</option>
+                <option value="fr" lang="fr">Fran&ccedil;ais</option>
+                <option value="it" lang="it">Italiano</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <div class="intro">
+            <h1 data-i18n="title">Subscription Calculator</h1>
+            <p data-i18n="subtitle">Discover how much your digital entertainment really costs</p>
         </div>
 
-        <header>
-            <a class="gn-wordmark" href="https://www.geeknite.com/" aria-label="GeekNite"><svg class="gn-wordmark-mark" viewBox="4 9.5 24 13" width="24" height="13" aria-hidden="true" focusable="false"><g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M14.04 12.46A5 5 0 1 0 15.5 16H11"/><path d="M20.5 21V11l6 10V11"/></g></svg><span>GeekNite</span></a>
-            <h1>💸 Subscription Calculator</h1>
-            <p class="subtitle">Discover how much your digital entertainment really costs</p>
-        </header>
-
-        <main>
-            <!-- Mode Selector -->
-            <div class="mode-selector">
-                <label class="mode-label" id="mode-label">How do you see yourself?</label>
-                <div class="mode-toggle" role="group" aria-labelledby="mode-label">
-                    <button class="mode-btn active" aria-pressed="true" data-mode="realistic" id="btn-realistic">
-                        😐 I'm realistic
-                    </button>
-                    <button class="mode-btn" aria-pressed="false" data-mode="optimistic" id="btn-optimistic">
-                        😎 I'm optimistic
-                    </button>
+        <div class="tool">
+            <section class="panel" aria-labelledby="subs-h">
+                <div class="list-head">
+                    <h2 id="subs-h" data-i18n="yourSubs">Your subscriptions</h2>
+                    <span aria-hidden="true" data-i18n="colPrice">Price a month</span>
+                    <span aria-hidden="true" data-i18n="colHours">Hours a month</span>
                 </div>
-                <p class="mode-hint" id="mode-hint">Optimists multiply hours by 1.5. We'll see.</p>
-            </div>
+                <ul class="subs-list" id="subs-list">
+                    <li class="sub" data-sub="xbox">
+                        <label class="sub-pick"><input type="checkbox" id="xbox-enabled"><span class="sub-name">Xbox Game Pass</span></label>
+                        <span class="cell"><span data-currency>$</span><input type="number" inputmode="decimal" id="xbox-cost" data-field="cost" data-i18n-label="colPrice" aria-label="Xbox Game Pass: Price a month" value="16.99" min="0" step="0.01"></span>
+                        <span class="cell cell-hours"><input type="number" inputmode="decimal" id="xbox-hours" data-field="hours" data-i18n-label="colHours" aria-label="Xbox Game Pass: Hours a month" placeholder="0" min="0" max="744" step="0.5"><span>h</span></span>
+                    </li>
+                    <li class="sub" data-sub="playstation">
+                        <label class="sub-pick"><input type="checkbox" id="playstation-enabled"><span class="sub-name">PlayStation Plus</span></label>
+                        <span class="cell"><span data-currency>$</span><input type="number" inputmode="decimal" id="playstation-cost" data-field="cost" data-i18n-label="colPrice" aria-label="PlayStation Plus: Price a month" value="17.99" min="0" step="0.01"></span>
+                        <span class="cell cell-hours"><input type="number" inputmode="decimal" id="playstation-hours" data-field="hours" data-i18n-label="colHours" aria-label="PlayStation Plus: Hours a month" placeholder="0" min="0" max="744" step="0.5"><span>h</span></span>
+                    </li>
+                    <li class="sub" data-sub="nintendo">
+                        <label class="sub-pick"><input type="checkbox" id="nintendo-enabled"><span class="sub-name">Nintendo Switch Online</span></label>
+                        <span class="cell"><span data-currency>$</span><input type="number" inputmode="decimal" id="nintendo-cost" data-field="cost" data-i18n-label="colPrice" aria-label="Nintendo Switch Online: Price a month" value="3.99" min="0" step="0.01"></span>
+                        <span class="cell cell-hours"><input type="number" inputmode="decimal" id="nintendo-hours" data-field="hours" data-i18n-label="colHours" aria-label="Nintendo Switch Online: Hours a month" placeholder="0" min="0" max="744" step="0.5"><span>h</span></span>
+                    </li>
+                    <li class="sub" data-sub="netflix">
+                        <label class="sub-pick"><input type="checkbox" id="netflix-enabled"><span class="sub-name">Netflix</span></label>
+                        <span class="cell"><span data-currency>$</span><input type="number" inputmode="decimal" id="netflix-cost" data-field="cost" data-i18n-label="colPrice" aria-label="Netflix: Price a month" value="15.49" min="0" step="0.01"></span>
+                        <span class="cell cell-hours"><input type="number" inputmode="decimal" id="netflix-hours" data-field="hours" data-i18n-label="colHours" aria-label="Netflix: Hours a month" placeholder="0" min="0" max="744" step="0.5"><span>h</span></span>
+                    </li>
+                    <li class="sub" data-sub="disney">
+                        <label class="sub-pick"><input type="checkbox" id="disney-enabled"><span class="sub-name">Disney+</span></label>
+                        <span class="cell"><span data-currency>$</span><input type="number" inputmode="decimal" id="disney-cost" data-field="cost" data-i18n-label="colPrice" aria-label="Disney+: Price a month" value="13.99" min="0" step="0.01"></span>
+                        <span class="cell cell-hours"><input type="number" inputmode="decimal" id="disney-hours" data-field="hours" data-i18n-label="colHours" aria-label="Disney+: Hours a month" placeholder="0" min="0" max="744" step="0.5"><span>h</span></span>
+                    </li>
+                    <li class="sub" data-sub="amazon">
+                        <label class="sub-pick"><input type="checkbox" id="amazon-enabled"><span class="sub-name">Amazon Prime Video</span></label>
+                        <span class="cell"><span data-currency>$</span><input type="number" inputmode="decimal" id="amazon-cost" data-field="cost" data-i18n-label="colPrice" aria-label="Amazon Prime Video: Price a month" value="8.99" min="0" step="0.01"></span>
+                        <span class="cell cell-hours"><input type="number" inputmode="decimal" id="amazon-hours" data-field="hours" data-i18n-label="colHours" aria-label="Amazon Prime Video: Hours a month" placeholder="0" min="0" max="744" step="0.5"><span>h</span></span>
+                    </li>
+                </ul>
+                <template id="custom-template">
+                    <li class="sub sub-custom">
+                        <span class="sub-pick"><input type="checkbox" checked data-i18n-label="customName" aria-label="Subscription name"><input type="text" class="custom-name" data-i18n-label="customName" aria-label="Subscription name" placeholder="Subscription name" maxlength="40" autocomplete="off"></span>
+                        <span class="cell"><span data-currency>$</span><input type="number" inputmode="decimal" data-field="cost" data-i18n-label="colPrice" aria-label="Price a month" placeholder="0" min="0" step="0.01"></span>
+                        <span class="cell cell-hours"><input type="number" inputmode="decimal" data-field="hours" data-i18n-label="colHours" aria-label="Hours a month" placeholder="0" min="0" max="744" step="0.5"><span>h</span></span>
+                        <button type="button" class="remove link-btn" data-i18n="remove">Remove</button>
+                    </li>
+                </template>
+                <button type="button" class="link-btn" id="add-custom"><span aria-hidden="true">+</span> <span data-i18n="addCustom">Add another subscription</span></button>
+                <p class="field-hint" id="prices-date">Prices from January 2026. Change them to match your bill.</p>
 
-            <!-- Subscriptions -->
-            <section class="subscriptions-section">
-                <h2>🎮 Gaming</h2>
-                <div class="subscriptions-grid" id="gaming-subs">
-                    <!-- Xbox Game Pass -->
-                    <div class="sub-card" data-sub="xbox">
-                        <div class="sub-header">
-                            <label class="checkbox-container">
-                                <input type="checkbox" id="xbox-enabled">
-                                <span class="checkmark"></span>
-                                <span class="sub-name"><a href="https://geeknite.com/xbox-game-pass" target="_blank" rel="noopener">Xbox Game Pass</a></span>
-                            </label>
-                        </div>
-                        <div class="sub-inputs">
-                            <div class="input-group">
-                                <label for="xbox-cost">$/mo</label>
-                                <input type="number" id="xbox-cost" value="16.99" min="0" step="0.01">
-                            </div>
-                            <div class="input-group">
-                                <label for="xbox-hours">Hours/mo</label>
-                                <input type="number" id="xbox-hours" value="0" min="0" step="0.5" placeholder="real hours, not ideal">
-                            </div>
-                        </div>
+                <div class="mode">
+                    <span class="mode-label" id="mode-label" data-i18n="modeQuestion">How do you see yourself?</span>
+                    <div class="segmented" role="group" aria-labelledby="mode-label" aria-describedby="mode-hint">
+                        <button type="button" id="btn-realistic" aria-pressed="true" data-i18n="modeRealistic">I'm realistic</button>
+                        <button type="button" id="btn-optimistic" aria-pressed="false" data-i18n="modeOptimistic">I'm optimistic</button>
                     </div>
-
-                    <!-- PlayStation Plus -->
-                    <div class="sub-card" data-sub="playstation">
-                        <div class="sub-header">
-                            <label class="checkbox-container">
-                                <input type="checkbox" id="playstation-enabled">
-                                <span class="checkmark"></span>
-                                <span class="sub-name"><a href="https://geeknite.com/playstation-plus" target="_blank" rel="noopener">PlayStation Plus</a></span>
-                            </label>
-                        </div>
-                        <div class="sub-inputs">
-                            <div class="input-group">
-                                <label for="playstation-cost">$/mo</label>
-                                <input type="number" id="playstation-cost" value="17.99" min="0" step="0.01">
-                            </div>
-                            <div class="input-group">
-                                <label for="playstation-hours">Hours/mo</label>
-                                <input type="number" id="playstation-hours" value="0" min="0" step="0.5" placeholder="real hours, not ideal">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Nintendo Switch Online -->
-                    <div class="sub-card" data-sub="nintendo">
-                        <div class="sub-header">
-                            <label class="checkbox-container">
-                                <input type="checkbox" id="nintendo-enabled">
-                                <span class="checkmark"></span>
-                                <span class="sub-name"><a href="https://geeknite.com/nintendo-switch-online" target="_blank" rel="noopener">Nintendo Switch Online</a></span>
-                            </label>
-                        </div>
-                        <div class="sub-inputs">
-                            <div class="input-group">
-                                <label for="nintendo-cost">$/mo</label>
-                                <input type="number" id="nintendo-cost" value="3.99" min="0" step="0.01">
-                            </div>
-                            <div class="input-group">
-                                <label for="nintendo-hours">Hours/mo</label>
-                                <input type="number" id="nintendo-hours" value="0" min="0" step="0.5" placeholder="real hours, not ideal">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <h2>📺 Streaming</h2>
-                <div class="subscriptions-grid" id="streaming-subs">
-                    <!-- Netflix -->
-                    <div class="sub-card" data-sub="netflix">
-                        <div class="sub-header">
-                            <label class="checkbox-container">
-                                <input type="checkbox" id="netflix-enabled">
-                                <span class="checkmark"></span>
-                                <span class="sub-name"><a href="https://geeknite.com/netflix" target="_blank" rel="noopener">Netflix</a></span>
-                            </label>
-                        </div>
-                        <div class="sub-inputs">
-                            <div class="input-group">
-                                <label for="netflix-cost">$/mo</label>
-                                <input type="number" id="netflix-cost" value="15.49" min="0" step="0.01">
-                            </div>
-                            <div class="input-group">
-                                <label for="netflix-hours">Hours/mo</label>
-                                <input type="number" id="netflix-hours" value="0" min="0" step="0.5" placeholder="real hours, not ideal">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Disney+ -->
-                    <div class="sub-card" data-sub="disney">
-                        <div class="sub-header">
-                            <label class="checkbox-container">
-                                <input type="checkbox" id="disney-enabled">
-                                <span class="checkmark"></span>
-                                <span class="sub-name"><a href="https://geeknite.com/disney-plus" target="_blank" rel="noopener">Disney+</a></span>
-                            </label>
-                        </div>
-                        <div class="sub-inputs">
-                            <div class="input-group">
-                                <label for="disney-cost">$/mo</label>
-                                <input type="number" id="disney-cost" value="13.99" min="0" step="0.01">
-                            </div>
-                            <div class="input-group">
-                                <label for="disney-hours">Hours/mo</label>
-                                <input type="number" id="disney-hours" value="0" min="0" step="0.5" placeholder="real hours, not ideal">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Amazon Prime Video -->
-                    <div class="sub-card" data-sub="amazon">
-                        <div class="sub-header">
-                            <label class="checkbox-container">
-                                <input type="checkbox" id="amazon-enabled">
-                                <span class="checkmark"></span>
-                                <span class="sub-name"><a href="https://geeknite.com/amazon-prime-video" target="_blank" rel="noopener">Amazon Prime Video</a></span>
-                            </label>
-                        </div>
-                        <div class="sub-inputs">
-                            <div class="input-group">
-                                <label for="amazon-cost">$/mo</label>
-                                <input type="number" id="amazon-cost" value="8.99" min="0" step="0.01">
-                            </div>
-                            <div class="input-group">
-                                <label for="amazon-hours">Hours/mo</label>
-                                <input type="number" id="amazon-hours" value="0" min="0" step="0.5" placeholder="real hours, not ideal">
-                            </div>
-                        </div>
-                    </div>
+                    <p class="field-hint" id="mode-hint">Realists tell the truth. Or so they think.</p>
                 </div>
             </section>
 
-            <!-- Calculate Button -->
-            <button class="calculate-btn" id="calculate-btn">
-                Calculate the damage 💀
-            </button>
-            <p class="mode-hint" id="prices-date">Prices: 2026-01</p>
-
-            <!-- Results -->
-            <section class="results-section" id="results-section" aria-live="polite">
-                <div class="result-card">
-                    <div class="result-item">
-                        <span class="result-label">You spend</span>
-                        <span class="result-value" id="result-cost">$0</span>
-                        <span class="result-period">/ year on subscriptions</span>
-                    </div>
-                    
-                    <div class="result-item">
-                        <span class="result-label">You actually use them</span>
-                        <span class="result-value" id="result-hours">0 h</span>
-                        <span class="result-period">/ year</span>
-                    </div>
-                    
-                    <div class="result-item result-highlight">
-                        <span class="result-label">It costs you</span>
-                        <span class="result-value" id="result-per-hour">$0</span>
-                        <span class="result-period">/ hour of entertainment</span>
-                    </div>
-
-                    <div class="interpretation" id="interpretation">
-                        <!-- Dynamic message -->
-                    </div>
-
-                    <p class="disclaimer">Not a judgment. Just numbers.</p>
+            <section class="panel summary is-empty" id="summary" aria-labelledby="summary-h">
+                <div class="when-empty">
+                    <h2 id="summary-h" data-i18n="emptyTitle">Tick what you pay for</h2>
+                    <p data-i18n="emptyText">Add the hours you really use each one. The yearly bill and the price of every hour show up here as you type.</p>
+                    <div class="ghost" aria-hidden="true"><i></i><i></i><i></i></div>
                 </div>
+                <div class="when-result">
+                    <p class="hero">
+                        <span data-i18n="resultSpend">You spend</span>
+                        <b id="result-cost"></b>
+                        <span data-i18n="perYear">a year on subscriptions</span>
+                    </p>
+                    <p class="hero-month" id="result-month"></p>
+                    <dl class="stats">
+                        <div><dt data-i18n="resultHourLabel">An hour costs you</dt><dd id="result-per-hour" class="tone"></dd></div>
+                        <div><dt><span data-i18n="resultHoursLabel">You use them</span></dt><dd><span id="result-hours"></span><small data-i18n="perYearUnit">/year</small></dd></div>
+                    </dl>
+                    <p class="verdict" id="interpretation" aria-live="polite"></p>
 
-                <!-- Breakdown -->
-                <div class="breakdown-card" id="breakdown-card">
-                    <h3>Breakdown</h3>
-                    <div class="breakdown-list" id="breakdown-list">
-                        <!-- Dynamic breakdown -->
+                    <h3 data-i18n="perHourTitle">Price of an hour, worst first</h3>
+                    <ul class="bars" id="breakdown-list"></ul>
+                    <p class="advice" id="advice" hidden></p>
+
+                    <div class="result-actions">
+                        <button class="btn btn-primary" type="button" id="share-btn" data-i18n="shareBtn">Share result</button>
                     </div>
-                </div>
-
-                <!-- Share CTA -->
-                <div class="share-section">
-                    <button class="share-btn" id="share-btn">
-                        📤 Share this with someone who has too many subs
-                    </button>
-                </div>
-
-                <!-- Affiliate Space -->
-                <div class="affiliate-space visible" id="affiliate-space">
-                    <p class="affiliate-title">💡 Looking for deals?</p>
-                    <!--
-                        These pointed at geeknite.com/gaming, /streaming and /save-money,
-                        which have never existed: all three returned the same 404 body
-                        (17416 bytes) when measured on 2026-09-18. The blog's real
-                        category pages are the ones below; there is no streaming
-                        category, so "Streaming Tips" goes to Tech & Hardware.
-                    -->
-                    <div class="affiliate-links">
-                        <a href="https://www.geeknite.com/videogames/" class="affiliate-link">🎮 Gaming Deals</a>
-                        <a href="https://www.geeknite.com/tech/" class="affiliate-link">📺 Streaming Tips</a>
-                        <a href="https://www.geeknite.com/shopping/" class="affiliate-link">💰 Save Money Guide</a>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <!-- Ad Space Bottom (prepared) -->
-        <div class="ad-space ad-bottom" id="ad-bottom">
-            <!-- Future ad placement -->
-        </div>
-
-        <footer>
-            <p class="footer-tagline">Made with 💸 by people who also have too many subs</p>
-
-            <div class="footer-top">
-                <div>
-                    <!-- The calculator carries no affiliate links of its own -- privacy.html
-                         says so in those words -- so this names who actually pays. -->
-                    <p class="footer-funding">Free, in your browser. Advertising pays for the hosting; this site carries no affiliate links of its own.</p>
-                </div>
-                <div>
-                    <h2 class="footer-support-title">Support GeekNite</h2>
-                    <p class="footer-support-text">Patrons browse every GeekNite site ad-free, this one included: one membership covers them all.</p>
-                    <p>
-                        <!-- return_to brings the reader back here. The blog's safeReturnTo()
-                             accepts any *.geeknite.com origin (measured live 2026-09-18).
-                             The URL is fixed because the site is a single page. -->
-                        <a
-                            class="footer-cta"
-                            href="https://blog.geeknite.com/api/patreon/login?return_to=https%3A%2F%2Fsubs.geeknite.com%2F"
-                            rel="noopener"
-                        >Become a patron, or sign in →</a>
+                    <!-- The blog's real category pages: there is no streaming category, so that
+                         link goes to Tech & Hardware. -->
+                    <p class="more">
+                        <span data-i18n="affiliateTitle">Looking for deals?</span>
+                        <a href="https://www.geeknite.com/videogames/" data-i18n="affiliateGaming">Gaming Deals</a>
+                        <a href="https://www.geeknite.com/tech/" data-i18n="affiliateStreaming">Streaming Tips</a>
+                        <a href="https://www.geeknite.com/shopping/" data-i18n="affiliateSave">Save Money Guide</a>
                     </p>
                 </div>
+            </section>
+        </div>
+    </main>
+
+    <a class="mobile-bar" id="mobile-bar" href="#summary" hidden>
+        <span><b id="bar-cost"></b> <span id="bar-hour"></span></span>
+        <span class="mobile-bar-cta" data-i18n="seeResult">See result</span>
+    </a>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-cols">
+                <div>
+                    <h2 class="footer-heading" data-i18n="footerSupportTitle">Support GeekNite</h2>
+                    <!-- The calculator carries no affiliate links of its own (privacy.html says
+                         so), so this names who actually pays. -->
+                    <p data-i18n="footerFunding">Free, in your browser. Advertising pays for the hosting; this site carries no affiliate links of its own.</p>
+                    <p data-i18n="footerSupportText">Patrons browse every GeekNite site ad-free, this one included: one membership covers them all.</p>
+                    <!-- return_to brings the reader back here. The blog's safeReturnTo()
+                         accepts any *.geeknite.com origin (measured live 2026-09-18). -->
+                    <a class="footer-cta" href="https://blog.geeknite.com/api/patreon/login?return_to=https%3A%2F%2Fsubs.geeknite.com%2F" rel="noopener" data-i18n="footerSupportCta">Become a patron, or sign in</a>
+                </div>
+
+                <!-- The public siblings, in the order of geek-blog/_data/ecosystem.yml and
+                     checked by geek-blog/tools/ecosystem/check-footers.mjs. Never
+                     rel="nofollow": these links are the crawl path the siblings have.
+                     Site names are not translated: they are the names the sites answer to. -->
+                <nav class="footer-eco" aria-labelledby="eco-h">
+                    <h2 class="footer-heading" id="eco-h" data-i18n="footerEcosystem">More from GeekNite</h2>
+                    <ul>
+                        <li><a href="https://search.geeknite.com" hreflang="en" rel="noopener">GeekNite Search</a></li>
+                        <li><a href="https://www.geeknite.com/" hreflang="en" rel="noopener">GeekNite Blog</a></li>
+                        <li><a href="https://cyclingglasses.geeknite.com" hreflang="en" rel="noopener">Cycling Glasses</a></li>
+                        <li><a href="https://www.geeknite.com/ebikes/" hreflang="en" rel="noopener">eBike Finder</a></li>
+                        <li><a href="https://switch2digitalgames.geeknite.com" hreflang="en" rel="noopener">Switch 2 Game Prices</a></li>
+                        <li><a href="https://ddr5.geeknite.com" hreflang="es" rel="noopener">DDR5 RAM Deals</a></li>
+                        <li><a href="https://trailrunning.geeknite.com" hreflang="en" rel="noopener">Trail Running Shoes</a></li>
+                        <li><a href="https://bikehelmets.geeknite.com" hreflang="en" rel="noopener">MTB Helmets</a></li>
+                        <li><a href="https://www.geeknite.com/menu/" hreflang="es" rel="noopener">Menu Semanal</a></li>
+                        <li><a href="https://worthit.geeknite.com" hreflang="en" rel="noopener">Is It Worth Finishing?</a></li>
+                        <li><a href="https://tires29.geeknite.com" hreflang="en" rel="noopener">29" MTB Tyres</a></li>
+                        <li><a href="https://etfwatch.geeknite.com" hreflang="es" rel="noopener">Comparador de ETF</a></li>
+                        <li><a href="https://boardgames.geeknite.com" hreflang="es" rel="noopener">Precios de juegos de mesa</a></li>
+                        <li><a href="https://ego-striker.geeknite.com" hreflang="en" rel="noopener">Ego Striker</a></li>
+                    </ul>
+                </nav>
             </div>
 
-            <!-- The thirteen public siblings, tiered by traffic (GA4 engaged
-                 sessions, 90 days, measured 2026-10-25) and ordered + checked
-                 against geek-blog/_data/ecosystem.yml by
-                 tools/ecosystem/check-footers.mjs. Plain links and never
-                 rel="nofollow": measured 2026-09-16 over 481 days of Search Console,
-                 www is the only page on the domain Google has ever indexed, so a link
-                 from a sibling's footer is the whole crawl path they have.
-                 motivate.geeknite.com, gaffer.geeknite.com and the games are missing on
-                 purpose (see geek-blog/_data/ecosystem.yml).
-                 The site names are not translated -- they are the names the sites
-                 answer to -- but the headings around them are. -->
-            <div class="footer-eco">
-                <h2 class="footer-eco-title">More from GeekNite</h2>
-                <div class="footer-eco-tier1">
-                    <a class="footer-tier1-card" href="https://search.geeknite.com" hreflang="en" rel="noopener">
-                        <span class="footer-tier1-name">GeekNite Search</span>
-                        <span class="footer-tier1-blurb">Price history and deals across thousands of products</span>
-                    </a>
-                    <a class="footer-tier1-card" href="https://www.geeknite.com/" hreflang="en" rel="noopener">
-                        <span class="footer-tier1-name">GeekNite Blog</span>
-                        <span class="footer-tier1-blurb">Buying guides, comparisons and reviews</span>
-                    </a>
-                </div>
-                <div class="footer-eco-tier2">
-                    <a href="https://cyclingglasses.geeknite.com" hreflang="en" rel="noopener">Cycling Glasses</a>
-                    <a href="https://www.geeknite.com/ebikes/" hreflang="en" rel="noopener">eBike Finder</a>
-                    <a href="https://switch2digitalgames.geeknite.com" hreflang="en" rel="noopener">Switch 2 Game Prices</a>
-                    <a href="https://ddr5.geeknite.com" hreflang="es" rel="noopener">DDR5 RAM Deals</a>
-                    <a href="https://trailrunning.geeknite.com" hreflang="en" rel="noopener">Trail Running Shoes</a>
-                </div>
-                <p class="footer-eco-tier3">Also:
-                    <a href="https://bikehelmets.geeknite.com" hreflang="en" rel="noopener">MTB Helmets</a> &middot;
-                    <a href="https://www.geeknite.com/menu/" hreflang="es" rel="noopener">Menu Semanal</a> &middot;
-                    <a href="https://worthit.geeknite.com" hreflang="en" rel="noopener">Is It Worth Finishing?</a> &middot;
-                    <a href="https://tires29.geeknite.com" hreflang="en" rel="noopener">29" MTB Tyres</a> &middot;
-                    <a href="https://etfwatch.geeknite.com" hreflang="es" rel="noopener">Comparador de ETF</a> &middot;
-                    <a href="https://boardgames.geeknite.com" hreflang="es" rel="noopener">Precios de juegos de mesa</a> &middot;
-                    <a href="https://ego-striker.geeknite.com" hreflang="en" rel="noopener">Ego Striker</a>
-                </p>
-                <p class="footer-eco-tier3 footer-eco-follow">Follow:
-                    <a href="https://t.me/geeknite_updates" rel="noopener" target="_blank">Telegram</a> &middot;
-                    <a href="https://www.youtube.com/@xocmetal" rel="noopener" target="_blank">YouTube</a> &middot;
-                    <a href="https://www.twitch.tv/xocmetal" rel="noopener" target="_blank">Twitch</a>
-                </p>
+            <div class="footer-base">
+                <span>&copy; <span id="footer-year">2026</span> subs.geeknite.com</span>
+                <a href="/privacy.html" data-i18n="footerPrivacy">Privacy policy</a>
+                <a href="/legal.html" data-i18n="footerLegal">Legal notice</a>
+                <a href="https://t.me/geeknite_updates" rel="noopener" target="_blank">Telegram</a>
+                <a href="https://www.youtube.com/@xocmetal" rel="noopener" target="_blank">YouTube</a>
+                <a href="https://www.twitch.tv/xocmetal" rel="noopener" target="_blank">Twitch</a>
             </div>
+        </div>
+    </footer>
 
-            <!-- The year is written by the browser: a literal would be the one fixed
-                 year in the house and would go stale on 1 January unnoticed. -->
-            <p class="footer-copy">
-                <a href="/privacy.html" class="footer-privacy-link">Privacy policy</a>
-                <a href="/legal.html" class="footer-legal-link">Legal notice</a>
-                <br>
-                &copy; <span id="footer-year"></span> geeknite.com
-            </p>
-        </footer>
-    </div>
-
-    <script src="i18n.js?v=20261225"></script>
-    <script src="app.js?v=20261225"></script>
+    <script src="i18n.js?v=20261227"></script>
+    <script src="app.js?v=20261227"></script>
 </body>
 </html>
